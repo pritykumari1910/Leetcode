@@ -1,0 +1,53 @@
+class Solution {
+public:
+    vector<vector<int>> validArrangement(vector<vector<int>>& pairs) {
+        unordered_map<int,int> mp;
+        int cnt = 0;
+        for (auto &e : pairs) {
+            if (!mp.count(e[0])) mp[e[0]] = cnt++;
+            if (!mp.count(e[1])) mp[e[1]] = cnt++;
+        }
+        vector<int> org(cnt);
+        for (auto &it : mp) org[it.second] = it.first;
+
+        vector<vector<int>> adj(cnt);
+        vector<int> out(cnt, 0), in(cnt, 0);
+        for (auto &p : pairs) {
+            int u = mp[p[0]], v = mp[p[1]];
+            adj[u].push_back(v);
+            out[u]++;
+            in[v]++;
+        }
+
+        int st = -1;
+        for (int i = 0; i < cnt; i++) {
+            if (out[i] - in[i] == 1) { st = i; break; }
+        }
+        if (st == -1) {
+            for (int i = 0; i < cnt; i++) {
+                if (out[i] > 0) { st = i; break; }
+            }
+        }
+        if (st == -1) return {};
+
+        vector<int> stk, arr;
+        stk.push_back(st);
+        while (!stk.empty()) {
+            int node = stk.back();
+            if (!adj[node].empty()) {
+                int next = adj[node].back();
+                adj[node].pop_back();
+                stk.push_back(next);
+            } else {
+                arr.push_back(node);
+                stk.pop_back();
+            }
+        }
+        reverse(arr.begin(), arr.end());
+
+        vector<vector<int>> ans;
+        for (int i = 1; i < (int)arr.size(); i++)
+            ans.push_back({org[arr[i - 1]], org[arr[i]]});
+        return ans;
+    }
+};

@@ -1,0 +1,19 @@
+class Solution {
+public:
+    vector<int> arrayChange(vector<int>& nums, vector<vector<int>>& operations) {
+        vector<int> pos(1000001);
+        for (int i = 0; i < static_cast<int>(nums.size()); ++i) {
+            pos[nums[i]] = i;
+        }
+
+        for (const auto& op : operations) {
+            int from = op[0];
+            int to = op[1];
+            int idx = pos[from];
+            nums[idx] = to;
+            pos[to] = idx;
+        }
+
+        return nums;
+    }
+};
